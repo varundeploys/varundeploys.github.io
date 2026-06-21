@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>whoami — Varun Sai Malla</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0D1117;
+    --bg-raised: #131A22;
+    --bg-card: #11161D;
+    --line: #1F2730;
+    --text: #E6EDF3;
+    --muted: #8B949E;
+    --green: #3FB950;
+    --green-dim: #2EA043;
+    --blue: #58A6ED;
+    --amber: #F0883E;
+    --mono-display: 'JetBrains Mono', monospace;
+    --mono-label: 'IBM Plex Mono', monospace;
+    --body: 'Inter', sans-serif;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{ background:var(--green-dim); color:#06120A; }
+
+  a{ color:var(--blue); text-decoration:none; }
+  a:hover{ text-decoration:underline; }
+
+  :focus-visible{
+    outline:2px solid var(--blue);
+    outline-offset:3px;
+    border-radius:2px;
+  }
+
+  .wrap{
+    max-width:880px;
+    margin:0 auto;
+    padding:0 28px;
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(13,17,23,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:52px;
+    max-width:880px;
+    margin:0 auto;
+    padding:0 28px;
+  }
+  .topbar-id{
+    font-family:var(--mono-label);
+    font-size:13px;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .dot{
+    width:7px; height:7px; border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 0 0 rgba(63,185,80,0.6);
+    animation:pulse 2.4s infinite;
+    flex-shrink:0;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(63,185,80,0.5); }
+    70%{ box-shadow:0 0 0 6px rgba(63,185,80,0); }
+    100%{ box-shadow:0 0 0 0 rgba(63,185,80,0); }
+  }
+  .topnav{
+    display:flex;
+    gap:22px;
+    font-family:var(--mono-label);
+    font-size:13px;
+  }
+  .topnav a{ color:var(--muted); }
+  .topnav a:hover{ color:var(--text); text-decoration:none; }
+  @media (max-width:560px){ .topnav{ display:none; } }
+
+  /* ---------- Hero / terminal ---------- */
+  .hero{
+    padding:64px 0 40px;
+  }
+  .terminal{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 24px 60px -20px rgba(0,0,0,0.6);
+  }
+  .terminal-bar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:11px 14px;
+    background:var(--bg-raised);
+    border-bottom:1px solid var(--line);
+  }
+  .tb-dot{ width:10px; height:10px; border-radius:50%; }
+  .tb-dot.r{ background:#FF5F56; }
+  .tb-dot.y{ background:#FFBD2E; }
+  .tb-dot.g{ background:#27C93F; }
+  .terminal-title{
+    margin-left:8px;
+    font-family:var(--mono-label);
+    font-size:12px;
+    color:var(--muted);
+  }
+  .terminal-body{
+    padding:24px 22px 28px;
+    font-family:var(--mono-display);
+    font-size:14px;
+    min-height:260px;
+  }
+  @media (min-width:640px){
+    .terminal-body{ font-size:15px; }
+  }
+  .line{ display:flex; gap:10px; margin-bottom:4px; flex-wrap:wrap; }
+  .prompt{ color:var(--green); flex-shrink:0; }
+  .cmd{ color:var(--text); }
+  .caret{
+    display:inline-block;
+    width:8px; height:16px;
+    background:var(--green);
+    margin-left:2px;
+    vertical-align:middle;
+    animation:blink 1s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .out{ color:var(--muted); margin-bottom:2px; }
+  .out b{ color:var(--text); font-weight:700; }
+  .out .accent{ color:var(--blue); }
+  .out .green{ color:var(--green); }
+  .out .amber{ color:var(--amber); }
+
+  .identity-block{
+    opacity:0;
+    transform:translateY(6px);
+    animation:reveal 0.5s ease forwards;
+    animation-delay:1.8s;
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+  }
+  @keyframes reveal{ to{ opacity:1; transform:translateY(0); } }
+
+  .id-row{ display:flex; gap:10px; margin-bottom:5px; }
+  .id-key{ color:var(--muted); width:108px; flex-shrink:0; }
+  .id-val{ color:var(--text); }
+
+  .hero-sub{
+    margin-top:22px;
+    font-family:var(--mono-label);
+    font-size:13px;
+    color:var(--muted);
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px 22px;
+  }
+  .hero-sub span b{ color:var(--text); font-weight:600; }
+
+  /* ---------- Section scaffolding ---------- */
+  section{ padding:46px 0; border-top:1px solid var(--line); }
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:26px;
+  }
+  .cmd-label{
+    font-family:var(--mono-display);
+    font-size:13px;
+    color:var(--green);
+  }
+  .cmd-label::before{ content:"$ "; color:var(--muted); }
+  h2{
+    font-family:var(--mono-display);
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  @media (min-width:640px){ h2{ font-size:26px; } }
+
+  .lede{
+    color:var(--muted);
+    font-size:15px;
+    max-width:640px;
+    margin-bottom:24px;
+  }
+
+  /* ---------- Summary section ---------- */
+  .summary-text{
+    font-size:16px;
+    color:#C9D1D9;
+    max-width:680px;
+  }
+  .summary-text strong{ color:var(--text); }
+
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    margin-top:28px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  @media (max-width:560px){ .stat-grid{ grid-template-columns:1fr; } }
+  .stat{
+    background:var(--bg-card);
+    padding:20px 18px;
+  }
+  .stat-num{
+    font-family:var(--mono-display);
+    font-size:28px;
+    font-weight:800;
+    color:var(--green);
+    line-height:1;
+  }
+  .stat-label{
+    margin-top:6px;
+    font-family:var(--mono-label);
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:0.02em;
+  }
+
+  /* ---------- Experience (log entries) ---------- */
+  .log-entry{
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--bg-card);
+    margin-bottom:16px;
+    overflow:hidden;
+  }
+  .log-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:14px 18px;
+    background:var(--bg-raised);
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+  .log-role{
+    font-family:var(--mono-display);
+    font-weight:700;
+    font-size:15px;
+  }
+  .log-role .co{ color:var(--blue); }
+  .log-meta{
+    font-family:var(--mono-label);
+    font-size:12px;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .status-pill{
+    font-family:var(--mono-label);
+    font-size:11px;
+    color:var(--green);
+    border:1px solid rgba(63,185,80,0.35);
+    background:rgba(63,185,80,0.08);
+    padding:2px 8px;
+    border-radius:20px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .status-pill::before{
+    content:"";
+    width:6px; height:6px;
+    background:var(--green);
+    border-radius:50%;
+    display:inline-block;
+  }
+  .status-pill.idle{ color:var(--muted); border-color:var(--line); background:transparent; }
+  .status-pill.idle::before{ background:var(--muted); }
+
+  .log-body{ padding:18px 18px 20px; }
+  .log-body ul{ list-style:none; }
+  .log-body li{
+    position:relative;
+    padding-left:20px;
+    margin-bottom:9px;
+    font-size:14.5px;
+    color:#C9D1D9;
+  }
+  .log-body li::before{
+    content:"›";
+    position:absolute;
+    left:0;
+    color:var(--green);
+    font-family:var(--mono-display);
+    font-weight:700;
+  }
+  .log-body li:last-child{ margin-bottom:0; }
+  .log-body b{ color:var(--text); }
+
+  /* ---------- Stack (manifest style) ---------- */
+  .manifest{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+  }
+  .manifest-row{
+    display:grid;
+    grid-template-columns:200px 1fr;
+    border-bottom:1px solid var(--line);
+  }
+  .manifest-row:last-child{ border-bottom:none; }
+  @media (max-width:560px){
+    .manifest-row{ grid-template-columns:1fr; }
+  }
+  .manifest-key{
+    padding:14px 18px;
+    font-family:var(--mono-label);
+    font-size:12.5px;
+    color:var(--muted);
+    background:var(--bg-raised);
+    border-right:1px solid var(--line);
+  }
+  @media (max-width:560px){
+    .manifest-key{ border-right:none; border-bottom:1px solid var(--line); }
+  }
+  .manifest-val{
+    padding:14px 18px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:flex-start;
+  }
+  .chip{
+    font-family:var(--mono-label);
+    font-size:12.5px;
+    color:var(--text);
+    background:rgba(88,166,237,0.08);
+    border:1px solid rgba(88,166,237,0.25);
+    padding:4px 10px;
+    border-radius:5px;
+  }
+  .chip.learning{
+    color:var(--amber);
+    background:rgba(240,136,62,0.08);
+    border-color:rgba(240,136,62,0.28);
+  }
+  .chip.learning::after{ content:" (learning)"; opacity:0.75; font-size:11px; }
+
+  /* ---------- Achievements ---------- */
+  .ach-list{ display:flex; flex-direction:column; gap:12px; }
+  .ach{
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+    padding:16px 18px;
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:8px;
+  }
+  .ach-check{
+    font-family:var(--mono-display);
+    color:var(--green);
+    font-weight:800;
+    flex-shrink:0;
+    margin-top:1px;
+  }
+  .ach-text{ font-size:14.5px; color:#C9D1D9; }
+  .ach-text b{ color:var(--text); }
+
+  /* ---------- Education / cert ---------- */
+  .info-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  @media (max-width:560px){ .info-grid{ grid-template-columns:1fr; } }
+  .info-card{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:18px;
+  }
+  .info-card .k{
+    font-family:var(--mono-label);
+    font-size:11.5px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin-bottom:8px;
+  }
+  .info-card .v{ font-size:15px; color:var(--text); font-weight:600; }
+  .info-card .sub{ font-size:13px; color:var(--muted); margin-top:4px; }
+
+  /* ---------- Contact ---------- */
+  .contact{
+    background:var(--bg-card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:30px 26px;
+    text-align:left;
+  }
+  .contact-cmd{
+    font-family:var(--mono-display);
+    font-size:15px;
+    color:var(--green);
+    margin-bottom:18px;
+  }
+  .contact-cmd::before{ content:"$ "; color:var(--muted); }
+  .contact-rows{ display:flex; flex-direction:column; gap:10px; }
+  .contact-row{
+    display:flex;
+    gap:14px;
+    font-family:var(--mono-label);
+    font-size:14px;
+    align-items:baseline;
+    flex-wrap:wrap;
+  }
+  .contact-row .k{ color:var(--muted); width:70px; flex-shrink:0; }
+  .contact-row .v{ color:var(--text); }
+  .contact-row a{ color:var(--blue); }
+
+  footer{
+    padding:30px 0 50px;
+    text-align:center;
+    font-family:var(--mono-label);
+    font-size:12px;
+    color:var(--muted);
+  }
+  footer .exit{ color:var(--green); }
+
+  @media (prefers-reduced-motion: reduce){
+    .caret, .dot{ animation:none; }
+    .identity-block{ animation:none; opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-id"><span class="dot"></span> varun@devops ~ status: available</div>
+      <nav class="topnav">
+        <a href="#experience">experience</a>
+        <a href="#stack">stack</a>
+        <a href="#achievements">log</a>
+        <a href="#contact">contact</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- HERO -->
+    <section class="hero" style="border-top:none; padding-top:56px;">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span>
+          <span class="terminal-title">varun@prod-bastion — bash — 80×24</span>
+        </div>
+        <div class="terminal-body">
+          <div class="line"><span class="prompt">$</span><span class="cmd">whoami<span class="caret"></span></span></div>
+          <div class="identity-block">
+            <div class="id-row"><span class="id-key">name</span><span class="id-val">Varun Sai Malla</span></div>
+            <div class="id-row"><span class="id-key">role</span><span class="id-val">DevOps Engineer · Build &amp; Release Engineer · OpenShift Engineer</span></div>
+            <div class="id-row"><span class="id-key">based_in</span><span class="id-val">Bangalore, India</span></div>
+            <div class="id-row"><span class="id-key">experience</span><span class="id-val">5+ years, enterprise banking platforms</span></div>
+            <div class="id-row"><span class="id-key">currently</span><span class="id-val">Accenture — coordinating production releases across 5 environments</span></div>
+            <div class="out" style="margin-top:14px;">// reduced deployment execution time by <span class="green">~50%</span> through pipeline automation</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-sub">
+        <span><b>5+ yrs</b> in production</span>
+        <span><b>2</b> banking platforms migrated to OpenShift</span>
+        <span><b>24+</b> release cycles coordinated</span>
+        <span><b>GHCP-300</b> certified</span>
+      </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section id="summary">
+      <div class="section-head">
+        <h2>Summary</h2>
+      </div>
+      <p class="cmd-label" style="margin-bottom:14px;">cat summary.log</p>
+      <p class="summary-text">
+        I keep enterprise banking applications shipping safely and on schedule. Over the past five years
+        I've worked across the full release lifecycle &mdash; <strong>CI/CD automation, OpenShift deployments, configuration
+        management, and production support</strong> &mdash; for systems that thousands of people depend on every day.
+        My focus is making releases boring: predictable, automated, and recoverable, so the people downstream
+        never have to think about how the software got there.
+      </p>
+
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-num">~50%</div>
+          <div class="stat-label">cut in deployment time</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">2</div>
+          <div class="stat-label">apps migrated to OpenShift</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">24+</div>
+          <div class="stat-label">release cycles coordinated</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience">
+      <div class="section-head">
+        <h2>Experience</h2>
+      </div>
+      <p class="cmd-label" style="margin-bottom:18px;">tail -f experience.log</p>
+
+      <div class="log-entry">
+        <div class="log-head">
+          <div class="log-role">DevOps / Build &amp; Release Engineer @ <span class="co">Accenture</span></div>
+          <div class="log-meta">
+            <span class="status-pill">deployed</span>
+            Sep 2024 — Present
+          </div>
+        </div>
+        <div class="log-body">
+          <ul>
+            <li>Coordinate monthly UAT and Production releases for <b>2 enterprise banking applications</b> across 5 environments.</li>
+            <li>Automated deployment workflows with <b>Jenkins, XL Release (XLR), and Ansible Tower</b>, cutting deployment duration from ~20 minutes to <b>8&ndash;10 minutes</b>.</li>
+            <li>Troubleshoot CI/CD pipeline failures, modify Jenkinsfiles, and manage Jenkins credentials.</li>
+            <li>Build and maintain Ansible Tower job templates, workflows, inventories, and credentials.</li>
+            <li>Led deployment activity for migrating <b>2 enterprise applications to OpenShift</b>, end to end through production rollout.</li>
+            <li>Create and maintain OpenShift deployment manifests, ConfigMaps, and Secrets; perform deployment validation and pod-level troubleshooting.</li>
+            <li>Manage Bitbucket pull requests, branch management, and code integration.</li>
+            <li>Serve as Change Coordinator in <b>BMC Helix</b> &mdash; owning CRQs, implementation plans, release runbooks, and stakeholder communication.</li>
+            <li>Recognized with multiple client and management appreciations for release execution and production support.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="log-entry">
+        <div class="log-head">
+          <div class="log-role">Associate Consultant @ <span class="co">Capgemini</span></div>
+          <div class="log-meta">
+            <span class="status-pill idle">archived</span>
+            Mar 2021 — Sep 2024
+          </div>
+        </div>
+        <div class="log-body">
+          <ul>
+            <li>Provided <b>L3 production support</b> for critical Bank of America applications serving thousands of users.</li>
+            <li>Handled P1/P2 production incidents, coordinating resolution with development, infrastructure, and database teams.</li>
+            <li>Managed incident, problem, and change processes in line with <b>ITIL</b> practices.</li>
+            <li>Supported deployment and release activity across multiple environments, with post-deployment validation.</li>
+            <li>Performed root cause analysis and partnered cross-functionally on corrective actions.</li>
+            <li>Supported critical incidents affecting banking settlement processes through change coordination and stakeholder communication.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- STACK -->
+    <section id="stack">
+      <div class="section-head">
+        <h2>Stack</h2>
+      </div>
+      <p class="cmd-label" style="margin-bottom:18px;">cat manifest.yaml</p>
+
+      <div class="manifest">
+        <div class="manifest-row">
+          <div class="manifest-key">ci_cd &amp; release</div>
+          <div class="manifest-val">
+            <span class="chip">Jenkins</span>
+            <span class="chip">XL Release (XLR)</span>
+            <span class="chip">Deployment Automation</span>
+            <span class="chip">Release Management</span>
+          </div>
+        </div>
+        <div class="manifest-row">
+          <div class="manifest-key">config management</div>
+          <div class="manifest-val">
+            <span class="chip">Ansible Tower (AWX)</span>
+            <span class="chip">Inventory Management</span>
+            <span class="chip">Credential Management</span>
+          </div>
+        </div>
+        <div class="manifest-row">
+          <div class="manifest-key">containers</div>
+          <div class="manifest-val">
+            <span class="chip">OpenShift</span>
+            <span class="chip learning">Kubernetes</span>
+            <span class="chip learning">Docker</span>
+          </div>
+        </div>
+        <div class="manifest-row">
+          <div class="manifest-key">openshift ops</div>
+          <div class="manifest-val">
+            <span class="chip">Deployment Manifests</span>
+            <span class="chip">ConfigMaps</span>
+            <span class="chip">Secrets</span>
+            <span class="chip">Image Tag Deployments</span>
+            <span class="chip">Pod Troubleshooting</span>
+          </div>
+        </div>
+        <div class="manifest-row">
+          <div class="manifest-key">source &amp; artifacts</div>
+          <div class="manifest-val">
+            <span class="chip">Bitbucket</span>
+            <span class="chip">Git</span>
+            <span class="chip">JFrog Artifactory</span>
+          </div>
+        </div>
+        <div class="manifest-row">
+          <div class="manifest-key">os</div>
+          <div class="manifest-val">
+            <span class="chip learning">Linux</span>
+            <span class="chip">Windows Server</span>
+          </div>
+        </div>
+        <div class="manifest-row">
+          <div class="manifest-key">itsm &amp; change</div>
+          <div class="manifest-val">
+            <span class="chip">BMC Remedy</span>
+            <span class="chip">BMC Helix</span>
+            <span class="chip">Incident Mgmt</span>
+            <span class="chip">Problem Mgmt</span>
+            <span class="chip">Change Mgmt</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section id="achievements">
+      <div class="section-head">
+        <h2>Key results</h2>
+      </div>
+      <p class="cmd-label" style="margin-bottom:18px;">grep -i "success" release_history.log</p>
+
+      <div class="ach-list">
+        <div class="ach">
+          <span class="ach-check">✓</span>
+          <span class="ach-text">Cut deployment execution time by <b>~50%</b> through end-to-end deployment automation.</span>
+        </div>
+        <div class="ach">
+          <span class="ach-check">✓</span>
+          <span class="ach-text">Led the move of <b>2 banking applications</b> from traditional server infrastructure to OpenShift.</span>
+        </div>
+        <div class="ach">
+          <span class="ach-check">✓</span>
+          <span class="ach-text">Coordinated <b>24+ release cycles</b> across UAT and Production environments.</span>
+        </div>
+        <div class="ach">
+          <span class="ach-check">✓</span>
+          <span class="ach-text">Received multiple client and manager appreciations for release management, production support, and incident coordination.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section id="education">
+      <div class="section-head">
+        <h2>Education &amp; certification</h2>
+      </div>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="k">Degree</div>
+          <div class="v">B.Tech</div>
+          <div class="sub">Sri Vidyanikethan Engineering College, Tirupati · 2020</div>
+        </div>
+        <div class="info-card">
+          <div class="k">Certification</div>
+          <div class="v">GitHub Certified Professional</div>
+          <div class="sub">GHCP-300</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <div class="section-head">
+        <h2>Get in touch</h2>
+      </div>
+      <div class="contact">
+        <div class="contact-cmd">ssh varun@reach-out</div>
+        <div class="contact-rows">
+          <div class="contact-row"><span class="k">phone</span><span class="v">+91 94905 64653</span></div>
+          <div class="contact-row"><span class="k">email</span><span class="v"><a href="mailto:mallavarunsai1999@gmail.com">mallavarunsai1999@gmail.com</a></span></div>
+          <div class="contact-row"><span class="k">location</span><span class="v">Bangalore, India</span></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <span class="exit">$</span> exit &nbsp;—&nbsp; connection to varun@devops closed.
+  </footer>
+
+</body>
+</html>
